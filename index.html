@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        body {
+            font-family: arial, sans-serif;
+            margin: 20px;
+            background-color: #000a01;
+            color: white;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        input {
+            width: 300px;
+            max-width: 90%;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        button {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #Features {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Shorten a URL</h1>
+    <form id="urlForm">
+        <label for="urlInput">Enter URL ...</label><br>
+        <input type="url" id="urlInput" name="urlInput" placeholder="https://example.com" required>
+        <br><br>
+        <label for="aliasInput">Custom alias (optional):</label><br>
+        <input type="text" id="aliasInput" name="aliasInput" minlength="2" maxlength="16"
+               pattern="[A-Za-z0-9_-]{2,16}" placeholder="my-link">
+        <br><br>
+        <button type="submit">Shorten URL</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <p id="result"></p>
+    <div id="Features">
+        <h3>Features</h3>
+        <ul> 
+            <li>Shorten long URLs</li>
+            <li>Copy shortened URL to clipboard</li>
+            <li>Custom aliases for URLs</li>
+        </ul>
+    </div>
+    <script src="/app.js" defer></script>
+</body>
+</html>
