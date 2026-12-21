@@ -1,3 +1,4 @@
+# The library imports
 import json
 import os
 import re
@@ -8,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-
+# Variables and constants
 ROOT = Path(__file__).resolve().parent
 DATABASE = ROOT / "urls.sqlite3"
 CODE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{2,16}$")
@@ -30,9 +31,9 @@ def valid_destination(value):
     except ValueError:
         return False
 
-
+# The database initialization function
 def initialize_database():
-    with sqlite3.connect(DATABASE) as connection:
+    with sqlite3.connect(DATABASE) as connection: 
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS urls (
@@ -60,6 +61,47 @@ class ShortenerHandler(BaseHTTPRequestHandler):
         if path == "/app.js":
             self.send_file("app.js", "text/javascript; charset=utf-8")
             return
+        if path == "/api/urls":
+            with sqlite3.connect(DATABASE) as connection:
+                rows = connection.execute(
+                    "SELECT code FROM urls ORDER BY code"
+                ).fetchall()
+            self.send_json(HTTPStatus.OK, {"codes": [row[0] for row in rows]})
+            return
+        if path == "/api/domains":
+            with sqlite3.connect(DATABASE) as connection:
+                rows = connection.execute(
+                    "SELECT destination FROM urls"
+                ).fetchall()
+
+            domain_counts = {}
+            for (destination,) in rows:
+                try:
+                    domain = urlsplit(destination).hostname
+                except (TypeError, ValueError):
+                    self.send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        {"error": "Could not read a stored destination domain"},
+                    )
+                    return
+                if not domain:
+                    self.send_json(
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        {"error": "A stored destination has no domain"},
+                    )
+                    return
+
+                domain = domain.lower().removeprefix("www.")
+                domain_counts[domain] = domain_counts.get(domain, 0) + 1
+
+            domains = [
+                {"domain": domain, "count": count}
+                for domain, count in sorted(
+                    domain_counts.items(), key=lambda item: (-item[1], item[0])
+                )
+            ]
+            self.send_json(HTTPStatus.OK, {"domains": domains})
+            return
 
         code = path.removeprefix("/")
         if "/" in code or not CODE_PATTERN.fullmatch(code):
@@ -71,7 +113,7 @@ class ShortenerHandler(BaseHTTPRequestHandler):
                 "SELECT destination FROM urls WHERE code = ?", (code,)
             ).fetchone()
         if row is None:
-            self.send_error(HTTPStatus.NOT_FOUND, "Short URL not found")
+            self.send_error(HTTPStatus.NOT_FOUND, "Short URL not found You can create one at the home page")
             return
 
         self.send_response(HTTPStatus.FOUND)

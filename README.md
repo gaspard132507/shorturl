@@ -1,2 +1,6 @@
-# Url shortener of gaspard !
-To start run python main.py 
+# Url shortener
+To start run python main.py
+And go on http://localhost:8000 , http://your public ip:8000 (You need to configure an port redirection on your internet server) 
+The file urls.sqlite3 contain the links 
+The chaotic mode, the big button and the heatmap is some little easter egg of hack club beacause this project is make with hack club (Go on hackclub.com to earn prize while coding)
+

@@ -25,25 +25,348 @@
             border-radius: 8px;
             cursor: pointer;
         }
+        #modeDialog {
+            width: min(760px, calc(100% - 40px));
+            padding: clamp(28px, 6vw, 56px);
+            border: 3px solid #a00000;
+            border-radius: 22px;
+            background: linear-gradient(145deg, #242a27, #101311);
+            box-shadow: 0 24px 90px #000e;
+            color: white;
+        }
+        #modeDialog::backdrop {
+            background: #000d;
+            backdrop-filter: blur(6px);
+        }
+        #modeDialog h2 {
+            margin-top: 0;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+        }
+        .mode-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+        }
+        .mode-options button {
+            min-height: 150px;
+            padding: 24px;
+            border: 2px solid #777;
+            background: #252a27;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .mode-options button:hover {
+            border-color: #ff6b6b;
+            background: #382221;
+        }
+        .mode-options small {
+            display: block;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            font-weight: normal;
+            line-height: 1.4;
+        }
+        #modeStatus {
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 560px) {
+            .mode-options {
+                grid-template-columns: 1fr;
+            }
+            .mode-options button {
+                min-height: 110px;
+            }
+        }
+        .alarm {
+            position: relative;
+            width: 280px;
+            height: 300px;
+            margin: 32px 0;
+            perspective: 700px;
+            border: 8px solid #393b3b;
+            border-radius: 28px;
+            background: linear-gradient(145deg, #d8d9d4, #969995 48%, #555957);
+            box-shadow: inset 0 2px 5px #fff9, inset 0 -8px 12px #292b2b, 0 12px 24px #000b;
+        }
+        .alarm-button {
+            position: absolute;
+            left: 50%;
+            bottom: 28px;
+            width: 190px;
+            height: 190px;
+            transform: translateX(-50%);
+            border: 8px solid #8b0000;
+            border-radius: 50%;
+            background: linear-gradient(#ff5757, #d00000 65%, #a00000);
+            box-shadow: 0 10px 0 #650000, 0 14px 20px #000;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-shadow: 0 2px 3px #650000;
+        }
+        .alarm-button:active {
+            bottom: 20px;
+            box-shadow: 0 2px 0 #650000, 0 6px 12px #000;
+        }
+        .alarm-cover {
+            position: absolute;
+            z-index: 1;
+            inset: 18px 15px 20px;
+            display: grid;
+            place-content: center;
+            overflow: hidden;
+            border: 9px solid #9c2823;
+            border-radius: 17px;
+            background: linear-gradient(135deg, #f8ffff9c, #a6d8e866 55%, #ffffff80);
+            box-shadow: inset 0 0 18px #fff9, 0 4px 8px #0009;
+            color: #7b1d18;
+            font-size: 0.95rem;
+            font-weight: bold;
+            text-shadow: 0 1px 2px white;
+            transform-origin: top center;
+            transition: transform 350ms ease, opacity 350ms ease;
+            backdrop-filter: blur(2px);
+        }
+        .glass-cracks {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 100ms ease;
+        }
+        .glass-crack-shadow {
+            fill: none;
+            stroke: #23414e;
+            stroke-opacity: 0.65;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .glass-crack-light {
+            fill: none;
+            stroke: #f7ffff;
+            stroke-opacity: 0.95;
+            stroke-width: 1.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .glass-shard {
+            fill: #ecffff;
+            fill-opacity: 0.85;
+            stroke: #537783;
+            stroke-width: 1;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .alarm-cover.is-breaking .glass-cracks,
+        .alarm-cover.is-broken .glass-cracks {
+            opacity: 0.9;
+        }
+        .alarm-cover.is-breaking {
+            animation: glass-crack 350ms ease-out forwards;
+        }
+        .alarm-cover.is-breaking .glass-shard {
+            animation: glass-shard-fly 500ms ease-in forwards;
+        }
+        .alarm-cover.is-broken {
+            opacity: 0.5;
+            pointer-events: none;
+            transform: rotate(5deg) translate(10px, -5px);
+        }
+        @keyframes glass-crack {
+            0%, 45% { transform: translateX(0); }
+            15%, 55%, 75% { transform: translateX(-4px) rotate(-1deg); }
+            30%, 65%, 85% { transform: translateX(4px) rotate(1deg); }
+            100% { transform: rotate(5deg) translate(10px, -5px); }
+        }
+        @keyframes glass-shard-fly {
+            to { opacity: 0; transform: translate(-18px, -24px) rotate(-35deg); }
+        }
+        #alarmDialog {
+            width: min(420px, calc(100% - 48px));
+            border: 2px solid #a00000;
+            border-radius: 14px;
+            background: #171b19;
+            box-shadow: 0 18px 60px #000c;
+            color: white;
+        }
+        #alarmDialog::backdrop {
+            background: #000a;
+            backdrop-filter: blur(3px);
+        }
+        #alarmDialog h2 {
+            margin-top: 0;
+        }
+        #alarmDialog small {
+            display: block;
+            margin: 16px 0;
+            color: #ffd1d1;
+            line-height: 1.5;
+        }
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .dialog-actions button:last-child {
+            border: 1px solid #ff6b6b;
+            background: #b90000;
+            color: white;
+        }
+        .alarm-cover:focus-visible,
+        .alarm-button:focus-visible,
+        #alarmDialog button:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 5px;
+        }
         #Features {
             margin-top: 20px;
+        }
+        #domainAnalytics {
+            margin: 32px 0;
+        }
+        .world-map-frame {
+            overflow: hidden;
+            border: 1px solid #45665d;
+            border-radius: 14px;
+            background: radial-gradient(ellipse at center, #18342d, #091613 72%);
+            box-shadow: inset 0 0 32px #0008, 0 8px 24px #0006;
+        }
+        #worldMap {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        .map-gridline {
+            fill: none;
+            stroke: #9ab9aa;
+            stroke-opacity: 0.12;
+            stroke-width: 1;
+        }
+        .map-continent {
+            fill: #294d41;
+            stroke: #70917e;
+            stroke-opacity: 0.75;
+            stroke-width: 1.4;
+            stroke-linejoin: round;
+        }
+        .map-marker-glow {
+            pointer-events: none;
+        }
+        .map-marker-dot {
+            stroke: #fff;
+            stroke-width: 2;
+        }
+        .map-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 420px;
+            margin: 16px 0;
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+        .map-legend-gradient {
+            flex: 1;
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, hsl(220 72% 35%), hsl(110 72% 35%), hsl(0 72% 35%));
+        }
+        #mapCountrySummary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px 18px;
+            padding-left: 20px;
+        }
+        #mapUnmapped {
+            color: #ddd;
+            overflow-wrap: anywhere;
         }
     </style>
 </head>
 <body>
     <h1>Shorten a URL</h1>
-    <form id="urlForm">
+    <p id="modeStatus">Choose a mode to continue.</p>
+    <dialog id="modeDialog" aria-labelledby="modeDialogTitle">
+        <h2 id="modeDialogTitle">Choose your URL mode</h2>
+        <p>This choice stays until you reload the page.</p>
+        <div class="mode-options">
+            <button id="chooseClassic" type="button">
+                Classic mode
+                <small>Use the URL and optional alias you enter.</small>
+            </button>
+            <button id="chooseChaotic" type="button">
+                Chaotic mode
+                <small>Each time, there is a 50/50 chance of a random example URL or a random alias.</small>
+            </button>
+        </div>
+    </dialog>
+    <form id="urlForm" novalidate>
         <label for="urlInput">Enter URL ...</label><br>
         <input type="url" id="urlInput" name="urlInput" placeholder="https://example.com" required>
         <br><br>
-        <label for="aliasInput">Custom alias (optional):</label><br>
-        <input type="text" id="aliasInput" name="aliasInput" minlength="2" maxlength="16"
-               pattern="[A-Za-z0-9_-]{2,16}" placeholder="my-link">
+        <div id="aliasField">
+            <label for="aliasInput">Custom alias (optional):</label><br>
+            <input type="text" id="aliasInput" name="aliasInput" minlength="2" maxlength="16"
+                   pattern="[A-Za-z0-9_-]{2,16}" placeholder="my-link">
+        </div>
         <br><br>
         <button type="submit">Shorten URL</button>
     </form>
+    <div class="alarm">
+        <button class="alarm-button" id="alarmButton" type="button">A big button that does something and you want to press it but it is a bad idea</button>
+        <button class="alarm-cover" id="alarmCover" type="button" aria-label="Break the glass to access the emergency button">
+            BREAK GLASS
+            <svg class="glass-cracks" viewBox="0 0 250 260" aria-hidden="true">
+                <defs>
+                    <path id="glassFractures" d="M125 130 111 111 104 88 88 70 M104 88 86 81 75 62 M111 111 87 104 67 91 50 75 M111 111 101 129 81 139 62 135 M101 129 92 153 71 168 M125 130 135 109 150 93 155 69 M150 93 174 88 190 71 M135 109 161 112 182 101 204 96 M135 109 146 133 168 146 190 144 M146 133 141 157 154 176 M125 130 119 152 104 174 107 198 M104 174 84 187 71 207 M125 130 130 151 126 177 138 201 M126 177 117 198 119 221 M125 130 108 122 95 125 M125 130 141 122 155 126"/>
+                </defs>
+                <circle cx="125" cy="130" r="15" fill="#e9fbff" fill-opacity="0.3"/>
+                <use href="#glassFractures" class="glass-crack-shadow"/>
+                <use href="#glassFractures" class="glass-crack-light"/>
+                <path class="glass-shard" d="m108 122 17 8-14 17z"/>
+                <path class="glass-shard" d="m141 122-16 8 20 11z"/>
+            </svg>
+        </button>
+    </div>
+    <dialog id="alarmDialog" aria-labelledby="alarmDialogTitle">
+        <form id="alarmConfirmation" method="dialog">
+            <h2 id="alarmDialogTitle">Do you really want to press it?</h2>
+            <small id="alarmDialogNote">This will open ALL shortened URLs in new tabs (Yes its a bad idea).</small>
+            <div class="dialog-actions">
+                <button value="cancel">Cancel</button>
+                <button id="confirmAlarm" value="confirm">Yes, open them</button>
+            </div>
+        </form>
+    </dialog>
     <p id="message" role="status" aria-live="polite"></p>
     <p id="result"></p>
+    <section id="domainAnalytics" aria-labelledby="worldMapHeading">
+        <h2 id="worldMapHeading">Destination domain map</h2>
+        <p>Countries are estimated from domain extensions. This is not the website server's actual location.</p>
+        <div class="world-map-frame">
+            <svg id="worldMap" viewBox="0 0 1000 500" role="img" aria-labelledby="worldMapTitle">
+                <title id="worldMapTitle">World map showing shortened-link destinations by country</title>
+                <g id="mapGrid" aria-hidden="true"></g>
+                <g id="mapContinents" aria-hidden="true"></g>
+                <g id="mapMarkers"></g>
+            </svg>
+        </div>
+        <div class="map-legend" aria-label="Map color scale">
+            <span>Fewer links</span>
+            <span class="map-legend-gradient" aria-hidden="true"></span>
+            <span>More links</span>
+        </div>
+        <p id="mapStatus" role="status" aria-live="polite">Loading map data...</p>
+        <ul id="mapCountrySummary" aria-label="Link counts by country"></ul>
+        <p id="mapUnmapped"></p>
+    </section>
     <div id="Features">
         <h3>Features</h3>
         <ul> 
@@ -52,6 +375,15 @@
             <li>Custom aliases for URLs</li>
         </ul>
     </div>
+    <div id="leaderboard">
+        <h3>Top Clicked Shortened URLs</h3>
+        <h2></h2>
+        <ul id="urlList">
+
+        </ul>
+    </div>
     <script src="/app.js" defer></script>
 </body>
+<footer>
+    <p style="text-align: center; margin-top: 40px;">Made with ❤️ by Gaspard (You can 100% remix it)</p>
 </html>
