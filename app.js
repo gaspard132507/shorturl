@@ -8,11 +8,23 @@ const alarmButton = document.querySelector("#alarmButton");
 const alarmCover = document.querySelector("#alarmCover");
 const alarmDialog = document.querySelector("#alarmDialog");
 const alarmConfirmation = document.querySelector("#alarmConfirmation");
-const alarmDialogNote = document.querySelector("#alarmDialogNote");
+const alarmStatus = document.querySelector("#alarmStatus");
 const modeDialog = document.querySelector("#modeDialog");
 const modeStatus = document.querySelector("#modeStatus");
 const chooseClassic = document.querySelector("#chooseClassic");
 const chooseChaotic = document.querySelector("#chooseChaotic");
+const repairScreen = document.querySelector("#repairScreen");
+const repairWrench = document.querySelector("#repairWrench");
+const repairDialog = document.querySelector("#repairDialog");
+const repairGameMenu = document.querySelector("#repairGameMenu");
+const repairGameArea = document.querySelector("#repairGameArea");
+const repairGameTitle = document.querySelector("#repairGameTitle");
+const repairGameInstructions = document.querySelector("#repairGameInstructions");
+const repairGameControls = document.querySelector("#repairGameControls");
+const repairFeedback = document.querySelector("#repairFeedback");
+const backToRepairGames = document.querySelector("#backToRepairGames");
+const closeRepairDialog = document.querySelector("#closeRepairDialog");
+const repairGameButtons = repairGameMenu.querySelectorAll("[data-repair-game]");
 const mapGrid = document.querySelector("#mapGrid");
 const mapContinents = document.querySelector("#mapContinents");
 const mapMarkers = document.querySelector("#mapMarkers");
@@ -24,6 +36,7 @@ const randomExampleUrls = [
     "https://example.org",
     "https://example.net",
 ];
+const brokenStateKey = "shorturl-site-exploded";
 const svgNamespace = "http://www.w3.org/2000/svg";
 const countryTldLocations = {
     ai: { code: "ai", name: "Anguilla", latitude: 18.2, longitude: -63.1 },
@@ -93,7 +106,8 @@ const continentOutlines = [
     [[-34, 166], [-41, 174], [-46, 170], [-44, 168]],
 ];
 let creationMode;
-let shortenedUrlCodes = [];
+let siteIsBroken = false;
+let repairPending = false;
 
 function selectMode(mode) {
     creationMode = mode;
@@ -104,7 +118,16 @@ function selectMode(mode) {
 chooseClassic.addEventListener("click", () => selectMode("classic"));
 chooseChaotic.addEventListener("click", () => selectMode("chaotic"));
 modeDialog.addEventListener("cancel", (event) => event.preventDefault());
-modeDialog.showModal();
+try {
+    siteIsBroken = window.localStorage.getItem(brokenStateKey) === "true";
+} catch (error) {
+    message.textContent = "Browser storage is unavailable; the site explosion cannot persist.";
+}
+if (siteIsBroken) {
+    showBrokenSite();
+} else {
+    modeDialog.showModal();
+}
 
 function createSvgElement(tagName, attributes = {}) {
     const element = document.createElementNS(svgNamespace, tagName);
@@ -253,7 +276,9 @@ async function loadDestinationMap() {
 }
 
 drawWorldMap();
-loadDestinationMap();
+if (!siteIsBroken) {
+    loadDestinationMap();
+}
 
 alarmCover.addEventListener("click", () => {
     if (alarmCover.classList.contains("is-breaking") || alarmCover.classList.contains("is-broken")) {
@@ -268,56 +293,172 @@ alarmCover.addEventListener("click", () => {
     }, 350);
 });
 
-alarmButton.addEventListener("click", async () => {
-    alarmButton.disabled = true;
-    message.textContent = "Loading shortened URLs...";
+function showBrokenSite() {
+    siteIsBroken = true;
+    repairScreen.hidden = false;
+    document.body.classList.add("site-exploded");
+}
+
+function explodeSite() {
     try {
-        const response = await fetch("/api/urls");
-        if (!response.ok) {
-            const restartHint = response.status === 404
-                ? " Restart the app server to load the updated backend."
-                : "";
-            throw new Error(`Could not load shortened URLs (HTTP ${response.status}).${restartHint}`);
-        }
-        if (!response.headers.get("content-type")?.includes("application/json")) {
-            throw new Error("The URL list API is unavailable. Restart the app server to load the updated backend.");
-        }
-
-        const data = await response.json();
-        if (!Array.isArray(data.codes) || !data.codes.every((code) => /^[A-Za-z0-9_-]{2,16}$/.test(code))) {
-            throw new Error("The server returned an invalid list of shortened URLs.");
-        }
-
-        shortenedUrlCodes = data.codes;
-        alarmDialogNote.textContent = shortenedUrlCodes.length
-            ? `This will open ALL ${shortenedUrlCodes.length} shortened URLs in new tabs.`
-            : "There are no shortened URLs to open.";
-        alarmConfirmation.querySelector('[value="confirm"]').disabled = shortenedUrlCodes.length === 0;
-        alarmDialog.showModal();
-        message.textContent = "";
+        window.localStorage.setItem(brokenStateKey, "true");
     } catch (error) {
-        message.textContent = error.message || "Could not load shortened URLs.";
-    } finally {
-        alarmButton.disabled = false;
+        alarmStatus.textContent = `Could not save the broken state in this browser: ${error.message}`;
+        return;
     }
+
+    alarmStatus.textContent = "";
+    alarmDialog.close();
+    showBrokenSite();
+}
+
+function restoreSite() {
+    try {
+        window.localStorage.removeItem(brokenStateKey);
+    } catch (error) {
+        repairFeedback.textContent = `Could not save the repair in this browser: ${error.message}`;
+        repairPending = false;
+        return;
+    }
+
+    siteIsBroken = false;
+    repairPending = false;
+    document.body.classList.remove("site-exploded");
+    repairScreen.hidden = true;
+    repairDialog.close();
+    alarmCover.classList.remove("is-breaking", "is-broken");
+    alarmCover.textContent = "BREAK GLASS";
+    message.textContent = "Site repaired!";
+    if (!creationMode) {
+        modeDialog.showModal();
+    }
+    loadDestinationMap();
+}
+
+function completeRepairGame() {
+    if (repairPending) {
+        return;
+    }
+    repairPending = true;
+    repairFeedback.textContent = "Repair complete! Restoring the site...";
+    window.setTimeout(restoreSite, 700);
+}
+
+function startRepairGame(game) {
+    repairPending = false;
+    repairGameMenu.hidden = true;
+    repairGameArea.hidden = false;
+    repairGameControls.replaceChildren();
+    repairFeedback.textContent = "";
+
+    if (game === "bolts") {
+        repairGameTitle.textContent = "Tighten the bolts";
+        repairGameInstructions.textContent = "Tighten all four loose bolts to stabilize the server.";
+        let tightened = 0;
+        for (let index = 1; index <= 4; index += 1) {
+            const bolt = document.createElement("button");
+            bolt.type = "button";
+            bolt.className = "bolt-button";
+            bolt.textContent = `Bolt ${index}`;
+            bolt.addEventListener("click", () => {
+                bolt.disabled = true;
+                tightened += 1;
+                repairFeedback.textContent = `${tightened} of 4 bolts tightened.`;
+                if (tightened === 4) {
+                    completeRepairGame();
+                }
+            });
+            repairGameControls.append(bolt);
+        }
+        return;
+    }
+
+    if (game === "wires") {
+        repairGameTitle.textContent = "Reconnect the wires";
+        const colors = ["red", "blue", "green", "yellow"];
+        const sequence = [...colors];
+        for (let index = sequence.length - 1; index > 0; index -= 1) {
+            const swapIndex = Math.floor(Math.random() * (index + 1));
+            [sequence[index], sequence[swapIndex]] = [sequence[swapIndex], sequence[index]];
+        }
+        repairGameInstructions.textContent = `Connect the wires in this order: ${sequence.join(" -> ")}.`;
+        let connected = 0;
+        for (const color of colors) {
+            const wire = document.createElement("button");
+            wire.type = "button";
+            wire.className = `wire-${color}`;
+            wire.textContent = color[0].toUpperCase() + color.slice(1);
+            wire.addEventListener("click", () => {
+                if (color !== sequence[connected]) {
+                    connected = 0;
+                    repairFeedback.textContent = "Wrong wire. Start again from the first color.";
+                    return;
+                }
+                connected += 1;
+                repairFeedback.textContent = `${connected} of ${sequence.length} wires connected.`;
+                if (connected === sequence.length) {
+                    completeRepairGame();
+                }
+            });
+            repairGameControls.append(wire);
+        }
+        return;
+    }
+
+    repairGameTitle.textContent = "Solve the repair code";
+    const firstNumber = Math.floor(Math.random() * 9) + 2;
+    const secondNumber = Math.floor(Math.random() * 9) + 2;
+    repairGameInstructions.textContent = `Enter the missing value: ${firstNumber} + ${secondNumber} = ?`;
+    const answer = document.createElement("input");
+    answer.type = "number";
+    answer.min = "4";
+    answer.max = "20";
+    answer.setAttribute("aria-label", "Answer to the repair code");
+    const checkAnswer = document.createElement("button");
+    checkAnswer.type = "button";
+    checkAnswer.textContent = "Check code";
+    checkAnswer.addEventListener("click", () => {
+        if (Number(answer.value) === firstNumber + secondNumber && answer.value !== "") {
+            completeRepairGame();
+        } else {
+            repairFeedback.textContent = "That code is incorrect. Try again.";
+        }
+    });
+    repairGameControls.append(answer, checkAnswer);
+}
+
+alarmButton.addEventListener("click", () => {
+    alarmStatus.textContent = "";
+    alarmDialog.showModal();
 });
 
 alarmConfirmation.addEventListener("submit", (event) => {
     if (event.submitter?.value !== "confirm") {
         return;
     }
-
-    let openedCount = 0;
-    for (const code of shortenedUrlCodes) {
-        const tab = window.open(new URL(encodeURIComponent(code), `${window.location.origin}/`), "_blank");
-        if (tab) {
-            tab.opener = null;
-            openedCount += 1;
-        }
-    }
-
-    message.textContent = `Opened ${openedCount} of ${shortenedUrlCodes.length} shortened URLs. Your browser may block some pop-ups.`;
+    event.preventDefault();
+    explodeSite();
 });
+
+repairWrench.addEventListener("click", () => {
+    repairGameMenu.hidden = false;
+    repairGameArea.hidden = true;
+    repairDialog.showModal();
+});
+
+repairGameButtons.forEach((button) => {
+    button.addEventListener("click", () => startRepairGame(button.dataset.repairGame));
+});
+
+backToRepairGames.addEventListener("click", () => {
+    repairGameArea.hidden = true;
+    repairGameMenu.hidden = false;
+    repairGameControls.replaceChildren();
+    repairFeedback.textContent = "";
+    repairPending = false;
+});
+
+closeRepairDialog.addEventListener("click", () => repairDialog.close());
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
