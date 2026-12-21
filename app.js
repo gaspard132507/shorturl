@@ -25,7 +25,6 @@ const randomExampleUrls = [
     "https://example.net",
 ];
 const svgNamespace = "http://www.w3.org/2000/svg";
-# Define a mapping of country-code top-level domains (ccTLDs) to their approximate geographic locations
 const countryTldLocations = {
     ai: { code: "ai", name: "Anguilla", latitude: 18.2, longitude: -63.1 },
     ar: { code: "ar", name: "Argentina", latitude: -38.4, longitude: -63.6 },
